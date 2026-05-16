@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard | PPD Predictor</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- html2pdf.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-light bg-white border-bottom shadow-sm">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a class="navbar-brand fw-bold" href="index.html">PPD Predictor</a>
+      <button id="logoutBtn" class="btn btn-outline-danger btn-sm">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Dashboard -->
+  <div class="container my-5" id="reportContent">
+    <h2 class="text-center mb-2">Your Assessment History</h2>
+    <p class="text-muted text-end mb-3" id="userInfo"></p>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <label for="filterRisk" class="me-2">Filter by Risk:</label>
+        <select id="filterRisk" class="form-select d-inline-block w-auto">
+          <option value="All">All</option>
+          <option value="Low">Low</option>
+          <option value="Mild">Mild</option>
+          <option value="Moderate">Moderate</option>
+          <option value="High">High</option>
+        </select>
+      </div>
+      <button id="downloadBtn" class="btn btn-secondary btn-sm"><i class="bi bi-file-earmark-arrow-down me-1"></i>Export to PDF</button>
+    </div>
+
+    <!-- Chart -->
+    <div class="card shadow-sm p-4 mb-4">
+      <canvas id="scoreChart" height="200"></canvas>
+      <p id="noDataMessage" class="text-center text-muted mt-4" style="display:none;">No assessment records found.</p>
+    </div>
+
+    <!-- Summary -->
+    <div id="scoreSummary" class="alert alert-light text-center fw-semibold">
+      Loading summary...
+    </div>
+
+    <!-- Score Table -->
+    <h4 class="text-center mb-3">Score History</h4>
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped align-middle text-center">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Score</th>
+            <th>Risk Level</th>
+            <th>ML Predicted Risk</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="scoreTableBody">
+          <!-- JS loads here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Score</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="number" id="editScoreInput" class="form-control" min="0" max="30" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" id="saveEditBtn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + Chart + Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.5.0/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs, orderBy, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.5.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.5.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAc7WWwnJPMuagn_pZ24WdrSZJa2t_nTfw",
+      authDomain: "ppd-predictor.firebaseapp.com",
+      projectId: "ppd-predictor",
+      storageBucket: "ppd-predictor.firebasestorage.app",
+      messagingSenderId: "580093813362",
+      appId: "1:580093813362:web:d01f477bdedffcb3ca58eb"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const ctx = document.getElementById("scoreChart").getContext("2d");
+    const tableBody = document.getElementById("scoreTableBody");
+    const noDataMessage = document.getElementById("noDataMessage");
+    const userInfo = document.getElementById("userInfo");
+    const summary = document.getElementById("scoreSummary");
+
+    const getRiskLevel = (score) => {
+      if (score <= 9) return "Low";
+      if (score <= 12) return "Mild";
+      if (score <= 19) return "Moderate";
+      return "High";
+    };
+
+    function getRiskBadge(risk) {
+      const badgeMap = {
+        Low: `<span class="badge bg-success"><i class="bi bi-shield-check me-1"></i>Low</span>`,
+        Mild: `<span class="badge bg-info text-dark"><i class="bi bi-thermometer-low me-1"></i>Mild</span>`,
+        Moderate: `<span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle me-1"></i>Moderate</span>`,
+        High: `<span class="badge bg-danger"><i class="bi bi-shield-exclamation me-1"></i>High</span>`
+      };
+      return badgeMap[risk] || `<span class="badge bg-secondary">N/A</span>`;
+    }
+
+    let editDocId = null;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return (window.location.href = "login.html");
+
+      userInfo.textContent = `Logged in as: ${user.email}`;
+      document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth).then(() => location.href = "index.html"));
+
+      const q = query(collection(db, "assessments"), where("uid", "==", user.uid), orderBy("submittedAt", "asc"));
+      const snapshot = await getDocs(q);
+      const labels = [], scores = [];
+
+      if (snapshot.empty) {
+        noDataMessage.style.display = "block";
+        summary.textContent = "No assessments yet.";
+        return;
+      }
+
+      for (const docSnap of snapshot.docs) {
+        const data = docSnap.data();
+        const id = docSnap.id;
+        const date = data.submittedAt?.toDate().toLocaleDateString() || "Unknown";
+        const score = data.score;
+        const risk = getRiskLevel(score);
+        const riskClass = { Low: "table-success", Mild: "table-info", Moderate: "table-warning", High: "table-danger" }[risk];
+
+        labels.push(date);
+        scores.push(score);
+
+        const answers = [];
+        for (let i = 1; i <= 10; i++) {
+          answers.push(data[`Q${i}`] ?? 0);
+        }
+
+        let mlBadge = `<span class="badge bg-secondary">Predicting...</span>`;
+
+        try {
+          const res = await fetch("http://127.0.0.1:5000/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answers })
+          });
+          const result = await res.json();
+          mlBadge = getRiskBadge(result.risk);
+        } catch (err) {
+          console.error("ML Prediction Error:", err);
+        }
+
+        const row = `
+          <tr class="${riskClass}">
+            <td>${date}</td>
+            <td>${score}</td>
+            <td>${risk}</td>
+            <td>${mlBadge}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-primary me-1" onclick="openEdit('${id}', ${score})">Edit</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteAssessment('${id}')">Delete</button>
+            </td>
+          </tr>
+        `;
+        tableBody.innerHTML += row;
+      }
+
+      const total = scores.reduce((a, b) => a + b, 0);
+      const avg = (total / scores.length).toFixed(1);
+      summary.textContent = `You’ve taken ${scores.length} assessments. Average Score: ${avg}`;
+
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "EPDS Score",
+            data: scores,
+            borderColor: "#0d6efd",
+            backgroundColor: "rgba(13,110,253,0.2)",
+            fill: true,
+            tension: 0.3,
+            pointRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { beginAtZero: true, max: 30, title: { display: true, text: "Score" } },
+            x: { title: { display: true, text: "Date" } }
+          }
+        }
+      });
+    });
+
+    // Export to PDF
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const opt = {
+        margin: 0.5,
+        filename: 'PPD_Score_Report.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+      };
+      html2pdf().from(document.getElementById("reportContent")).set(opt).save();
+    });
+
+    // Filter risk
+    document.getElementById("filterRisk").addEventListener("change", (e) => {
+      const selected = e.target.value;
+      const rows = document.querySelectorAll("#scoreTableBody tr");
+      rows.forEach(row => {
+        const risk = row.children[2].textContent.trim();
+        row.style.display = selected === "All" || selected === risk ? "" : "none";
+      });
+    });
+
+    // Edit / Delete logic
+    window.openEdit = (docId, currentScore) => {
+      editDocId = docId;
+      document.getElementById("editScoreInput").value = currentScore;
+      new bootstrap.Modal(document.getElementById("editModal")).show();
+    };
+
+    window.deleteAssessment = async (docId) => {
+      if (confirm("Are you sure you want to delete this record?")) {
+        await deleteDoc(doc(db, "assessments", docId));
+        location.reload();
+      }
+    };
+
+    document.getElementById("saveEditBtn").addEventListener("click", async () => {
+      const newScore = parseInt(document.getElementById("editScoreInput").value);
+      if (editDocId && !isNaN(newScore)) {
+        await updateDoc(doc(db, "assessments", editDocId), { score: newScore });
+        location.reload();
+      }
+    });
+  </script>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

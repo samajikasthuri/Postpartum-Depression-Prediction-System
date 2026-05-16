@@ -1,0 +1,187 @@
+/* General Reset & Body Styling */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #fdfdfd;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Navbar */
+.navbar {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.navbar-brand {
+    font-weight: 600;
+    color: #0d6efd;
+}
+
+.nav-link {
+    font-weight: 500;
+}
+
+.nav-link:hover {
+    color: #0d6efd;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(to right, #f1f9ff, #e9f5ff);
+    padding: 80px 20px;
+}
+
+.hero-section h1 {
+    font-size: 2.5rem;
+}
+
+.hero-section p {
+    font-size: 1.1rem;
+    color: #555;
+}
+
+.hero-section .btn {
+    font-size: 1.1rem;
+    padding: 10px 25px;
+    border-radius: 30px;
+}
+
+/* Features Section */
+.feature-icon {
+    border-radius: 50%;
+    background-color: #e8f0fe;
+    padding: 15px;
+    width: 80px;
+    height: 80px;
+}
+
+/* Testimonials */
+blockquote {
+    background-color: #ffffff;
+    border-left: 5px solid #0d6efd;
+    padding: 15px 20px;
+    margin: 10px auto;
+    border-radius: 5px;
+}
+
+.blockquote-footer {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+/* Footer */
+footer {
+    font-size: 0.9rem;
+    color: #888;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: #0d6efd;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #0b5ed7;
+}
+
+/* Login & Register Form Styling */
+.card {
+    border: none;
+    border-radius: 10px;
+}
+  
+.card h3 {
+    font-weight: 600;
+    color: #0d6efd;
+}
+  
+input.form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+form label {
+    font-size: 1rem;
+}
+  
+select.form-select {
+    font-size: 0.95rem;
+}
+
+.card h4 {
+    font-weight: 600;
+}
+
+#scoreList li {
+    font-size: 0.95rem;
+}
+
+.list-group-item {
+    font-size: 0.95rem;
+}
+/* Forgot Password - Optional Customization */
+.card p {
+    font-size: 0.95rem;
+}
+
+canvas#scoreChart {
+    max-width: 100%;
+}
+
+/* Responsive Tweaks */
+@media (max-width: 768px) {
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+
+    .hero-section p {
+        font-size: 1rem;
+    }
+
+    .btn {
+        font-size: 1rem;
+    }
+}
+
+.card h5 {
+    font-weight: 600;
+}
+  
+.card ul li {
+    margin-bottom: 8px;
+}
+  
+.card a {
+    text-decoration: none;
+}
+  
+.card a:hover {
+    text-decoration: underline;
+}
+
+a.btn-outline-primary {
+    padding: 10px 25px;
+    font-weight: 500;
+}
+
+.accordion-button {
+    font-weight: 500;
+}
+  
+.accordion-body {
+    font-size: 0.95rem;
+}
+
+img.rounded-circle {
+    border: 3px solid #dee2e6;
+}
+
+#contactForm input,
+#contactForm textarea {
+  font-size: 0.95rem;
+}
+
+#formStatus {
+  font-size: 1rem;
+  font-weight: 500;
+}

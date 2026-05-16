@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your Assessment Result | PPD Predictor</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <nav class="navbar navbar-light bg-white border-bottom shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">PPD Predictor</a>
+    </div>
+  </nav>
+
+  <div class="container my-5 text-center">
+    <h2 class="mb-3">Your EPDS Score</h2>
+    <div id="scoreDisplay" class="display-4 fw-bold text-primary mb-3">-- / 30</div>
+    <div id="resultMessage" class="lead mb-3 text-muted">Loading your result...</div>
+    <div id="mlPrediction" class="text-muted mb-4">Predicting risk level using AI...</div>
+    <a href="resources.html" class="btn btn-outline-primary">Explore Support Resources</a>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.5.0/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs, limit } from "https://www.gstatic.com/firebasejs/11.5.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.5.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAc7WWwnJPMuagn_pZ24WdrSZJa2t_nTfw",
+      authDomain: "ppd-predictor.firebaseapp.com",
+      projectId: "ppd-predictor",
+      storageBucket: "ppd-predictor.firebasestorage.app",
+      messagingSenderId: "580093813362",
+      appId: "1:580093813362:web:d01f477bdedffcb3ca58eb"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const resultMessage = document.getElementById("resultMessage");
+    const mlPrediction = document.getElementById("mlPrediction");
+
+    function getResultText(score) {
+      if (score <= 9) return "Your score suggests low or no signs of postpartum depression.";
+      if (score <= 12) return "You may be showing mild signs. Consider speaking with someone you trust.";
+      if (score <= 19) return "Your score indicates moderate symptoms. Please consult a mental health professional.";
+      return "Your score indicates high distress. Seek professional help immediately.";
+    }
+
+    function getRiskBadge(risk) {
+      const badgeMap = {
+        Low: `<span class="badge bg-success fs-6"><i class="bi bi-shield-check me-1"></i>Low Risk</span>`,
+        Mild: `<span class="badge bg-info text-dark fs-6"><i class="bi bi-thermometer-low me-1"></i>Mild Risk</span>`,
+        Moderate: `<span class="badge bg-warning text-dark fs-6"><i class="bi bi-exclamation-circle me-1"></i>Moderate Risk</span>`,
+        High: `<span class="badge bg-danger fs-6"><i class="bi bi-shield-exclamation me-1"></i>High Risk</span>`
+      };
+      return `<p class="fw-semibold mt-2">ML Predicted Risk: ${badgeMap[risk] || risk}</p>`;
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      try {
+        const q = query(
+          collection(db, "assessments"),
+          where("uid", "==", user.uid),
+          limit(1)
+        );
+
+        const snapshot = await getDocs(q);
+
+        if (!snapshot.empty) {
+          const data = snapshot.docs[0].data();
+          const score = data.score;
+          const answers = [];
+
+          for (let i = 1; i <= 10; i++) {
+            answers.push(data[`Q${i}`] ?? 0);
+          }
+
+          // Show score and message
+          scoreDisplay.textContent = `${score} / 30`;
+          resultMessage.textContent = getResultText(score);
+
+          // Send to Flask backend for ML prediction
+          const response = await fetch("http://127.0.0.1:5000/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answers })
+          });
+
+          const result = await response.json();
+          mlPrediction.innerHTML = getRiskBadge(result.risk);
+
+        } else {
+          scoreDisplay.textContent = "-- / 30";
+          resultMessage.textContent = "No results found. Please complete the assessment first.";
+          mlPrediction.textContent = "";
+        }
+
+      } catch (error) {
+        console.error("Error:", error.message);
+        mlPrediction.textContent = "Unable to load ML prediction. Please try again later.";
+      }
+    });
+  </script>
+
+</body>
+</html>

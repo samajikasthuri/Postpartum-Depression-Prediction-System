@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register | PPD Predictor</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card shadow p-4" style="width: 100%; max-width: 400px;">
+      <h3 class="text-center mb-4">Register</h3>
+      <form id="registerForm">
+        <div class="mb-3">
+          <label for="register-name" class="form-label">Full Name</label>
+          <input type="text" class="form-control" id="register-name" placeholder="Your name" required />
+        </div>
+        <div class="mb-3">
+          <label for="register-email" class="form-label">Email address</label>
+          <input type="email" class="form-control" id="register-email" placeholder="example@email.com" required />
+        </div>
+        <div class="mb-3">
+          <label for="register-password" class="form-label">Create Password</label>
+          <input type="password" class="form-control" id="register-password" placeholder="Enter password" required />
+        </div>
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary">Register</button>
+        </div>
+        <div class="text-center mt-3">
+          <span class="small">Already have an account? <a href="login.html">Login</a></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Firebase Config & Register Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.5.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.5.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAc7WWwnJPMuagn_pZ24WdrSZJa2t_nTfw",
+      authDomain: "ppd-predictor.firebaseapp.com",
+      projectId: "ppd-predictor",
+      storageBucket: "ppd-predictor.firebasestorage.app",
+      messagingSenderId: "580093813362",
+      appId: "1:580093813362:web:d01f477bdedffcb3ca58eb"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("register-email").value;
+      const password = document.getElementById("register-password").value;
+
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        alert("✅ Registration successful!");
+        window.location.href = "login.html";
+      } catch (error) {
+        alert("❌ Error: " + error.message);
+      }
+    });
+  </script>
+</body>
+</html>

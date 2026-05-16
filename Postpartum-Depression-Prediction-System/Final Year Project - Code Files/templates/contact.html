@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contact Us | PPD Predictor</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-light bg-white border-bottom shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">PPD Predictor</a>
+    </div>
+  </nav>
+
+  <!-- Contact Section -->
+  <div class="container my-5" style="max-width: 700px;">
+    <h2 class="text-center mb-4">Get in Touch</h2>
+    <p class="text-muted text-center mb-4">
+      Have a question, suggestion, or need support? We’re here to help.
+    </p>
+
+    <form id="contactForm">
+      <div class="mb-3">
+        <label for="name" class="form-label fw-semibold">Full Name</label>
+        <input type="text" class="form-control" id="name" placeholder="Your name" required />
+      </div>
+
+      <div class="mb-3">
+        <label for="email" class="form-label fw-semibold">Email Address</label>
+        <input type="email" class="form-control" id="email" placeholder="you@example.com" required />
+      </div>
+
+      <div class="mb-3">
+        <label for="message" class="form-label fw-semibold">Message</label>
+        <textarea class="form-control" id="message" rows="5" placeholder="How can we help you?" required></textarea>
+      </div>
+
+      <div class="d-grid">
+        <button type="submit" class="btn btn-primary">Send Message</button>
+      </div>
+    </form>
+
+    <div id="formStatus" class="text-success text-center mt-3" style="display: none;">
+      Your message has been sent! We’ll get back to you shortly.
+    </div>
+  </div>
+  
+  <div class="text-center mt-4">
+    <p class="text-muted">Looking for quick answers?</p>
+    <a href="faqs.html" class="btn btn-outline-secondary">View FAQs</a>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white text-center py-3 border-top">
+    <div class="container">
+      <p class="mb-0 text-muted">&copy; 2025 PPD Predictor</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Form Handling (Temporary Placeholder) -->
+  <script>
+    document.getElementById("contactForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      // Simulate submission
+      document.getElementById("formStatus").style.display = "block";
+
+      // Clear the form
+      e.target.reset();
+
+      // Hide message after 4 seconds
+      setTimeout(() => {
+        document.getElementById("formStatus").style.display = "none";
+      }, 4000);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PPD Assessment | PPD Predictor</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-light bg-white border-bottom shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">PPD Predictor</a>
+    </div>
+  </nav>
+
+  <!-- Assessment Form -->
+  <div class="container my-5">
+    <h2 class="mb-4 text-center">Postpartum Depression Assessment (EPDS)</h2>
+    <form id="epdsForm">
+
+      <!-- Questions -->
+      <div class="mb-4">
+        <label class="form-label fw-semibold">1. I have been able to laugh and see the funny side of things.</label>
+        <select class="form-select" name="q1" required>
+          <option value="">Select</option>
+          <option value="0">As much as I always could</option>
+          <option value="1">Not quite so much now</option>
+          <option value="2">Definitely not so much now</option>
+          <option value="3">Not at all</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">2. I have looked forward with enjoyment to things.</label>
+        <select class="form-select" name="q2" required>
+          <option value="">Select</option>
+          <option value="0">As much as I ever did</option>
+          <option value="1">Rather less than I used to</option>
+          <option value="2">Definitely less than I used to</option>
+          <option value="3">Hardly at all</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">3. I have blamed myself unnecessarily when things went wrong.</label>
+        <select class="form-select" name="q3" required>
+          <option value="">Select</option>
+          <option value="3">Yes, most of the time</option>
+          <option value="2">Yes, some of the time</option>
+          <option value="1">Not very often</option>
+          <option value="0">No, never</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">4. I have been anxious or worried for no good reason.</label>
+        <select class="form-select" name="q4" required>
+          <option value="">Select</option>
+          <option value="0">No, not at all</option>
+          <option value="1">Hardly ever</option>
+          <option value="2">Yes, sometimes</option>
+          <option value="3">Yes, very often</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">5. I have felt scared or panicky for no very good reason.</label>
+        <select class="form-select" name="q5" required>
+          <option value="">Select</option>
+          <option value="3">Yes, quite a lot</option>
+          <option value="2">Yes, sometimes</option>
+          <option value="1">No, not much</option>
+          <option value="0">No, not at all</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">6. Things have been getting on top of me.</label>
+        <select class="form-select" name="q6" required>
+          <option value="">Select</option>
+          <option value="3">Yes, most of the time I haven’t been able to cope</option>
+          <option value="2">Yes, sometimes I haven’t been coping as well as usual</option>
+          <option value="1">No, most of the time I have coped quite well</option>
+          <option value="0">No, I have been coping as well as ever</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">7. I have been so unhappy that I have had difficulty sleeping.</label>
+        <select class="form-select" name="q7" required>
+          <option value="">Select</option>
+          <option value="3">Yes, most of the time</option>
+          <option value="2">Yes, sometimes</option>
+          <option value="1">Not very often</option>
+          <option value="0">No, not at all</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">8. I have felt sad or miserable.</label>
+        <select class="form-select" name="q8" required>
+          <option value="">Select</option>
+          <option value="3">Yes, most of the time</option>
+          <option value="2">Yes, quite often</option>
+          <option value="1">Not very often</option>
+          <option value="0">No, not at all</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">9. I have been so unhappy that I have been crying.</label>
+        <select class="form-select" name="q9" required>
+          <option value="">Select</option>
+          <option value="3">Yes, most of the time</option>
+          <option value="2">Yes, quite often</option>
+          <option value="1">Only occasionally</option>
+          <option value="0">No, never</option>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold">10. The thought of harming myself has occurred to me.</label>
+        <select class="form-select" name="q10" required>
+          <option value="">Select</option>
+          <option value="3">Yes, quite often</option>
+          <option value="2">Sometimes</option>
+          <option value="1">Hardly ever</option>
+          <option value="0">Never</option>
+        </select>
+      </div>
+
+      <div class="d-grid">
+        <button type="submit" class="btn btn-primary">Submit Assessment</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Firebase Firestore Integration -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.5.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.5.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.5.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAc7WWwnJPMuagn_pZ24WdrSZJa2t_nTfw",
+      authDomain: "ppd-predictor.firebaseapp.com",
+      projectId: "ppd-predictor",
+      storageBucket: "ppd-predictor.firebasestorage.app",
+      messagingSenderId: "580093813362",
+      appId: "1:580093813362:web:d01f477bdedffcb3ca58eb"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    document.getElementById("epdsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const form = e.target;
+      let score = 0;
+      const answers = {};
+
+      // Collect answers Q1–Q10
+      for (let i = 1; i <= 10; i++) {
+        const val = parseInt(form[`q${i}`].value);
+        answers[`Q${i}`] = val;
+        if (!isNaN(val)) score += val;
+      }
+
+      const user = auth.currentUser;
+
+      if (user) {
+        try {
+          await addDoc(collection(db, "assessments"), {
+            uid: user.uid,
+            email: user.email,
+            ...answers,
+            score,
+            submittedAt: serverTimestamp()
+          });
+
+          localStorage.setItem("latestScore", score);
+          // Optional: Save Q1–Q10 in localStorage if needed for predict page
+          localStorage.setItem("latestAnswers", JSON.stringify(Object.values(answers)));
+
+          window.location.href = "assessment-results.html";
+        } catch (error) {
+          alert("Error saving score: " + error.message);
+        }
+      } else {
+        alert("You must be logged in to submit the assessment.");
+        window.location.href = "login.html";
+      }
+    });
+  </script>
+</body>
+</html>
